@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { LoadingOverlay } from "./LoadingOverlay";
 import { triggerWorker } from "@/app/lessons/actions";
 import { posInt, type LessonSettings } from "@/lib/lessonSettings";
 import { createClient } from "@/lib/supabase/browser";
@@ -99,6 +100,7 @@ export function NewLessonForm() {
                 {t("subs")}
                 <input name="subs" type="file" accept=".srt,.vtt" className="field" />
               </label>
+              <p className="msg-ok text-sm font-medium">{t("subsTip")}</p>
               <p className="muted text-xs">{t("uploadHint")}</p>
             </>
           ) : (
@@ -108,10 +110,10 @@ export function NewLessonForm() {
               <span className="muted text-xs">{t("youtubeHint")}</span>
             </label>
           )}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <div className="flex flex-col gap-1 text-sm">
             <span className="muted">{t("getTitle")}</span>
-            <a href="https://youtubetoolkit.com/tools/video-downloader-1080p" target="_blank" rel="noopener noreferrer" className="underline decoration-[var(--accent)] underline-offset-2">{t("getVideo")} ↗</a>
-            <a href="https://tubetranscript.com/vi" target="_blank" rel="noopener noreferrer" className="underline decoration-[var(--accent)] underline-offset-2">{t("getSubs")} ↗</a>
+            <p>{t("getVideo")}: <a href="https://youtubetoolkit.com/tools/video-downloader-1080p" target="_blank" rel="noopener noreferrer" className="underline decoration-[var(--accent)] underline-offset-2">youtubetoolkit.com ↗</a></p>
+            <p>{t("getSubs")}: <a href="https://tubetranscript.com/vi" target="_blank" rel="noopener noreferrer" className="underline decoration-[var(--accent)] underline-offset-2">tubetranscript.com ↗</a></p>
           </div>
         </section>
 
@@ -150,6 +152,7 @@ export function NewLessonForm() {
         </section>
       </div>
 
+      {busy && <LoadingOverlay label={t("uploading")} />}
       {error && <p className="msg-err text-sm">{error}</p>}
       <div className="flex justify-end">
         <button disabled={busy} className="btn btn-primary btn-lg">

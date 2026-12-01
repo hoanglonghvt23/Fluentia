@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { LoadingOverlay } from "./LoadingOverlay";
 import { useDialog } from "./DialogProvider";
 import { parseLessonZip } from "@/lib/lessonZip";
 import { createClient } from "@/lib/supabase/browser";
@@ -121,6 +122,7 @@ export function ImportLessonButton() {
       <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()}>
         {busy ? t("importing") : t("import")}
       </button>
+      {busy && <LoadingOverlay label={t("importing")} />}
       {error && <p className="msg-err text-sm">{error}</p>}
     </div>
   );

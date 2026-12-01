@@ -1,5 +1,6 @@
 {
   "app": {
+    "loading": "Đang xử lý...",
     "tagline": "Luyện tiếng Anh: Dictation và Shadowing"
   },
   "nav": {
@@ -53,6 +54,7 @@
     "workerOff": "Có bài đã chờ hơn 5 phút mà chưa được xử lý. Có thể máy chủ xử lý đang bận hoặc bị lỗi, hãy thử lại sau ít phút."
   },
   "login": {
+    "signingIn": "Đang đăng nhập...",
     "title": "Đăng nhập",
     "username": "Tên đăng nhập",
     "password": "Mật khẩu",
@@ -110,8 +112,9 @@
     "errTooBig": "File quá lớn (tối đa 50 MB).",
     "errUrl": "Link YouTube không hợp lệ.",
     "getTitle": "Tải từ link YouTube:",
-    "getVideo": "Tải video (1080p)",
-    "getSubs": "Tải phụ đề"
+    "getVideo": "Web tải video",
+    "getSubs": "Web tải phụ đề",
+    "subsTip": "Mẹo: gửi kèm file phụ đề (.srt/.vtt) thì bài được xử lý nhanh hơn nhiều, vì không cần nhận dạng giọng nói."
   },
   "lesson": {
     "youtubeBlocked": "Không tải được video từ YouTube vì YouTube đang chặn máy chủ xử lý. Hãy tải video về máy rồi dùng tab \"Tải file lên\" để tạo lại bài này.",

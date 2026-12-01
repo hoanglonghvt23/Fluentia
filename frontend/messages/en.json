@@ -1,5 +1,6 @@
 {
   "app": {
+    "loading": "Loading...",
     "tagline": "English practice: Dictation and Shadowing"
   },
   "nav": {
@@ -53,6 +54,7 @@
     "workerOff": "A lesson has been waiting for more than 5 minutes. The processing server may be busy or failing, please try again in a few minutes."
   },
   "login": {
+    "signingIn": "Signing in...",
     "title": "Log in",
     "username": "Username",
     "password": "Password",
@@ -110,8 +112,9 @@
     "errTooBig": "File too large (max 50 MB).",
     "errUrl": "Invalid YouTube link.",
     "getTitle": "Download from a YouTube link:",
-    "getVideo": "Download video (1080p)",
-    "getSubs": "Download subtitles"
+    "getVideo": "Video download site",
+    "getSubs": "Subtitle download site",
+    "subsTip": "Tip: attach a subtitle file (.srt/.vtt) and the lesson is processed much faster, since no speech recognition is needed."
   },
   "lesson": {
     "youtubeBlocked": "Could not download the video from YouTube because YouTube is blocking the processing server. Download the video to your computer and recreate this lesson with the \"Upload file\" tab.",
