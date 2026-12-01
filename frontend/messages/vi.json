@@ -191,6 +191,13 @@
     "next": "Câu sau",
     "empty": "Bài này chưa có câu nào.",
     "errMic": "Không dùng được micro. Hãy cho phép micro (cần HTTPS) rồi thử lại.",
+    "check": "Kiểm tra phát âm",
+    "checking": "Đang chấm...",
+    "loadingModel": "Đang tải model nhận dạng lần đầu: {pct}%",
+    "score": "Độ chính xác: {pct}%",
+    "heard": "Hệ thống nghe được",
+    "errCheck": "Không chấm được bản ghi này. Hãy thử lại.",
+    "checkNote": "Từ đỏ kèm IPA là từ bị thiếu hoặc nghe sai; gạch ngang là từ thừa. Máy nhận dạng có thể tự sửa lỗi nhẹ nên kết quả chỉ để tham khảo.",
     "subsHidden": "Phụ đề đang ẩn"
   },
   "progress": {

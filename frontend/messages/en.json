@@ -191,6 +191,13 @@
     "next": "Next",
     "empty": "This lesson has no sentences.",
     "errMic": "Cannot use the microphone. Allow microphone access (HTTPS required) and try again.",
+    "check": "Check pronunciation",
+    "checking": "Checking...",
+    "loadingModel": "Downloading the recognition model (first time): {pct}%",
+    "score": "Accuracy: {pct}%",
+    "heard": "Heard",
+    "errCheck": "Could not check this recording. Please try again.",
+    "checkNote": "Red words with IPA were missed or misheard; struck-through words are extra. The recognizer may silently fix small errors, so treat the result as a guide.",
     "subsHidden": "Subtitles hidden"
   },
   "progress": {

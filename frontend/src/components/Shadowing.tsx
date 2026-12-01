@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { playSegment } from "@/lib/audio";
+import { check, type Checked } from "@/lib/pronunciation";
 import { createClient } from "@/lib/supabase/browser";
 import { useDialog } from "./DialogProvider";
 import { SentenceList } from "./SentenceList";
@@ -28,6 +29,8 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
   const [draft, setDraft] = useState<{ blob: Blob; url: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [result, setResult] = useState<Checked | null>(null);
+  const [checking, setChecking] = useState<number | null>(null);
   const [showSubs, setShowSubs] = useState(true);
   const audio = useRef<HTMLAudioElement>(null);
   const cancel = useRef({ v: false });
@@ -107,11 +110,29 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
     setRecs((all) => all.filter((x) => x.id !== r.id));
   };
 
+  const runCheck = async (getBlob: () => Promise<Blob | null>) => {
+    setError("");
+    setResult(null);
+    setChecking(0);
+    try {
+      const blob = await getBlob();
+      if (blob) setResult(await check(s.text, blob, setChecking));
+    } catch {
+      setError(t("errCheck"));
+    }
+    setChecking(null);
+  };
+  const blobOf = (r: Rec) => async () => {
+    const { data } = await createClient().storage.from("media").createSignedUrl(r.path, 300);
+    return data ? await (await fetch(data.signedUrl)).blob() : null;
+  };
+
   const go = (n: number) => {
     if (n < 0 || n >= sentences.length || recording) return;
     cancel.current.v = true;
     if (draft) URL.revokeObjectURL(draft.url);
     setDraft(null);
+    setResult(null);
     setError("");
     setI(n);
   };
@@ -158,8 +179,26 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
             <audio src={draft.url} controls className="w-full" />
             <div className="flex gap-2">
               <button className="btn btn-primary flex-1" onClick={save} disabled={busy}>{t("save")}</button>
+              <button className="btn" onClick={() => runCheck(async () => draft.blob)} disabled={checking !== null}>{t("check")}</button>
               <button className="btn" onClick={() => { URL.revokeObjectURL(draft.url); setDraft(null); }}>{t("discard")}</button>
             </div>
+          </div>
+        )}
+
+        {checking !== null && <p className="muted text-sm">{checking > 0 && checking < 100 ? t("loadingModel", { pct: checking }) : t("checking")}</p>}
+
+        {result && (
+          <div className="card flex flex-col gap-2">
+            <p className="font-medium">{t("score", { pct: Math.round(result.score * 100) })}</p>
+            <p className="break-words leading-relaxed">
+              {result.tokens.map((k, n) => (
+                <span key={n} className={k.status === "ok" ? "" : k.status === "missing" ? "msg-err font-medium" : "muted line-through"}>
+                  {k.word}{k.ipa ? ` /${k.ipa}/` : ""}{" "}
+                </span>
+              ))}
+            </p>
+            <p className="muted text-sm">{t("heard")}: {result.heard || "—"}</p>
+            <p className="muted text-xs">{t("checkNote")}</p>
           </div>
         )}
 
@@ -172,6 +211,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
                   <span className="muted">{new Date(r.created_at).toLocaleString()}</span>
                   <span className="flex gap-2">
                     <button className="btn btn-sm" onClick={() => playRec(r)}>▶ {t("listen")}</button>
+                    <button className="btn btn-sm" onClick={() => runCheck(blobOf(r))} disabled={checking !== null}>{t("check")}</button>
                     <button className="btn btn-sm btn-danger" onClick={() => removeRec(r)}>{t("delete")}</button>
                   </span>
                 </li>
