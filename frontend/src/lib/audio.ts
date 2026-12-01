@@ -9,7 +9,7 @@ let seq = 0;
 // Khi phát: câu sau bắt đầu cách chỗ kết thúc của câu trước GAP giây (không chồng lên đuôi câu trước, nhưng
 // lấy lại khoảng lặng ở đầu câu); câu đầu tiên lùi LEAD_IN giây. Kết thúc kéo dài thêm TAIL_OUT giây.
 // Chỉ ảnh hưởng lúc phát, không đổi dữ liệu câu.
-const GAP = 0.2;
+const GAP = 0.1;
 const LEAD_IN = 0.25;
 const TAIL_OUT = 0.05;
 
