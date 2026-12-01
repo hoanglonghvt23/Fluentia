@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useAudioSrc } from "@/lib/useAudioSrc";
-import { playSegment } from "@/lib/audio";
+import { playSegment, playStart } from "@/lib/audio";
 import { check, type Checked } from "@/lib/pronunciation";
 import { createClient } from "@/lib/supabase/browser";
 import { useDialog } from "./DialogProvider";
@@ -52,7 +52,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
   const playOriginal = (sent: S = s) => {
     cancel.current.v = true;
     cancel.current = { v: false };
-    if (audio.current) playSegment(audio.current, sent.start, sent.end, 1, cancel.current);
+    if (audio.current) playSegment(audio.current, playStart(sentences, sent), sent.end, 1, cancel.current);
   };
 
   const startRec = async () => {

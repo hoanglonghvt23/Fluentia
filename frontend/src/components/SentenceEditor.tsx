@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { useAudioSrc } from "@/lib/useAudioSrc";
-import { playSegment } from "@/lib/audio";
+import { playSegment, playStart } from "@/lib/audio";
 import type { LessonSettings } from "@/lib/lessonSettings";
 import { useDialog } from "./DialogProvider";
 import { regenerateSentences, saveSentences, type SentenceRow } from "@/app/lessons/actions";
@@ -28,7 +28,7 @@ export function SentenceEditor({ lessonId, initial, audioUrl, settings }: { less
   const play = (r: Row) => {
     cancel.current.v = true;
     cancel.current = { v: false };
-    if (audio.current) playSegment(audio.current, r.start, r.end, 1, cancel.current);
+    if (audio.current) playSegment(audio.current, playStart(rows, r), r.end, 1, cancel.current);
   };
 
   const merge = (i: number) => {

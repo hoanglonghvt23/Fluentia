@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAudioSrc } from "@/lib/useAudioSrc";
-import { playSegment, sleep } from "@/lib/audio";
+import { playSegment, playStart, sleep } from "@/lib/audio";
 import { compare, type DiffToken } from "@/lib/diff";
 import { createClient } from "@/lib/supabase/browser";
 import { SentenceList } from "./SentenceList";
@@ -74,13 +74,13 @@ export function Dictation({ lessonId, sentences, audioUrl, startAt, showInput }:
     for (let r = 0; r < cfg.repeats && !token.v; r++) {
       if (r) await sleep(cfg.pause * 1000);
       if (token.v || !audio.current) break;
-      await playSegment(audio.current, sent.start, sent.end, cfg.speed, token);
+      await playSegment(audio.current, playStart(sentences, sent), sent.end, cfg.speed, token);
     }
     if (!token.v) {
       setPlaying(false);
       onDone.current(); // đọc xong hết số lần lặp (không bị dừng giữa chừng)
     }
-  }, []);
+  }, [sentences]);
 
   useEffect(() => () => { cancel.current.v = true; }, []);
 
