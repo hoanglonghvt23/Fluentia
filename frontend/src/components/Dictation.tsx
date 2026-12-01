@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAudioSrc } from "@/lib/useAudioSrc";
 import { playSegment, sleep } from "@/lib/audio";
 import { compare, type DiffToken } from "@/lib/diff";
 import { createClient } from "@/lib/supabase/browser";
@@ -31,6 +32,7 @@ export function Dictation({ lessonId, sentences, audioUrl, startAt, showInput }:
   const [autoNext, setAutoNext] = useState(!showInput); // đọc xong tự sang câu sau; có ô nhập thì mặc định tắt để khỏi mất câu đang gõ
   const onDone = useRef<() => void>(() => {});
   const audio = useRef<HTMLAudioElement>(null);
+  const audioSrc = useAudioSrc(audioUrl);
   const cancel = useRef({ v: false });
   const s = sentences[i];
 
@@ -111,7 +113,7 @@ export function Dictation({ lessonId, sentences, audioUrl, startAt, showInput }:
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-      <audio ref={audio} src={audioUrl} preload="auto" />
+      <audio ref={audio} src={audioSrc} preload="auto" />
 
       <section className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">

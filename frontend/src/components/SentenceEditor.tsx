@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
+import { useAudioSrc } from "@/lib/useAudioSrc";
 import { playSegment } from "@/lib/audio";
 import type { LessonSettings } from "@/lib/lessonSettings";
 import { useDialog } from "./DialogProvider";
@@ -13,6 +14,7 @@ export function SentenceEditor({ lessonId, initial, audioUrl, settings }: { less
   const t = useTranslations("editor");
   const dialog = useDialog();
   const [rows, setRows] = useState<Row[]>(() => initial.map((r) => ({ ...r, key: r.id ?? crypto.randomUUID() })));
+  const audioSrc = useAudioSrc(audioUrl);
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
@@ -55,7 +57,7 @@ export function SentenceEditor({ lessonId, initial, audioUrl, settings }: { less
 
   return (
     <div>
-      <audio ref={audio} src={audioUrl} preload="auto" />
+      <audio ref={audio} src={audioSrc} preload="auto" />
 
       <details className="card mb-4 text-sm">
         <summary className="cursor-pointer font-medium">{t("options")}</summary>

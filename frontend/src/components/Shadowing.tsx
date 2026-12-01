@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useAudioSrc } from "@/lib/useAudioSrc";
 import { playSegment } from "@/lib/audio";
 import { check, type Checked } from "@/lib/pronunciation";
 import { createClient } from "@/lib/supabase/browser";
@@ -32,6 +33,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
   const [checking, setChecking] = useState<number | null>(null);
   const [showSubs, setShowSubs] = useState(true);
   const audio = useRef<HTMLAudioElement>(null);
+  const audioSrc = useAudioSrc(audioUrl);
   const cancel = useRef({ v: false });
   const recorder = useRef<MediaRecorder | null>(null);
   const s = sentences[i];
@@ -47,10 +49,10 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
 
   useEffect(() => () => { cancel.current.v = true; recorder.current?.stream.getTracks().forEach((tr) => tr.stop()); }, []);
 
-  const playOriginal = () => {
+  const playOriginal = (sent: S = s) => {
     cancel.current.v = true;
     cancel.current = { v: false };
-    if (audio.current) playSegment(audio.current, s.start, s.end, 1, cancel.current);
+    if (audio.current) playSegment(audio.current, sent.start, sent.end, 1, cancel.current);
   };
 
   const startRec = async () => {
@@ -107,7 +109,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
     return data ? await (await fetch(data.signedUrl)).blob() : null;
   };
 
-  const go = (n: number) => {
+  const go = (n: number, autoplay = false) => {
     if (n < 0 || n >= sentences.length || recording) return;
     cancel.current.v = true;
     if (draft) URL.revokeObjectURL(draft.url);
@@ -115,6 +117,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
     setResult(null);
     setError("");
     setI(n);
+    if (autoplay) playOriginal(sentences[n]); // sang câu mới thì phát luôn bản gốc
   };
 
   if (!s) return <p>{t("empty")}</p>;
@@ -124,7 +127,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-      <audio ref={audio} src={audioUrl} preload="auto" />
+      <audio ref={audio} src={audioSrc} preload="auto" />
 
       <section className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -144,7 +147,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
         </p>
 
         <div className="flex flex-wrap gap-3">
-          <button className="btn btn-primary btn-lg flex-1" onClick={playOriginal}>▶ {t("playOriginal")}</button>
+          <button className="btn btn-primary btn-lg flex-1" onClick={() => playOriginal()}>▶ {t("playOriginal")}</button>
           {!recording ? (
             <button className="btn btn-lg flex-1" onClick={startRec} disabled={!!draft}>● {t("record")}</button>
           ) : (
@@ -217,7 +220,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
 
         <div className="sticky-bar">
           <button className="btn" onClick={() => go(i - 1)} disabled={i === 0 || recording}>← {t("prev")}</button>
-          <button className="btn btn-primary flex-1" onClick={() => go(i + 1)} disabled={i === sentences.length - 1 || recording}>{t("next")} →</button>
+          <button className="btn btn-primary flex-1" onClick={() => go(i + 1, true)} disabled={i === sentences.length - 1 || recording}>{t("next")} →</button>
         </div>
       </section>
 
