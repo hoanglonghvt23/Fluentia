@@ -1,4 +1,4 @@
-import { compare, type DiffToken } from "./diff.ts";
+import { compare } from "./diff.ts";
 import { arpabetToIpa } from "./ipa.ts";
 
 let worker: Worker | null = null;
@@ -31,16 +31,32 @@ export function transcribe(blob: Blob, onLoading?: (pct: number) => void): Promi
   );
 }
 
-export type Checked = { score: number; heard: string; tokens: (DiffToken & { ipa?: string })[] };
+export type Cell = { word: string; ipa?: string };
+// Một cột: ok = đọc đúng; ngược lại heard (trên) là chữ máy nghe được, ref (dưới) là chữ đúng.
+export type Column = { ok: boolean; ref?: Cell; heard?: Cell };
+export type Checked = { score: number; heard: string; columns: Column[] };
 
 export async function check(reference: string, blob: Blob, onLoading?: (pct: number) => void): Promise<Checked> {
   const heard = (await transcribe(blob, onLoading)).trim();
   const { score, tokens } = compare(reference, heard);
-  const needIpa = tokens.some((t) => t.status === "missing");
-  const dict = needIpa ? (await import("cmu-pronouncing-dictionary")).dictionary : {};
-  return {
-    score,
-    heard,
-    tokens: tokens.map((t) => (t.status === "missing" && dict[t.word] ? { ...t, ipa: arpabetToIpa(dict[t.word]) } : t)),
+  const { dictionary } = await import("cmu-pronouncing-dictionary");
+  const cell = (word: string): Cell => ({ word, ipa: dictionary[word] ? arpabetToIpa(dictionary[word]) : undefined });
+
+  const columns: Column[] = [];
+  let missing: string[] = [];
+  let extra: string[] = [];
+  // Từ thiếu và từ thừa nằm liền nhau là một chỗ đọc sai: ghép từng cặp.
+  const flush = () => {
+    for (let k = 0; k < Math.max(missing.length, extra.length); k++)
+      columns.push({ ok: false, ref: missing[k] ? cell(missing[k]) : undefined, heard: extra[k] ? cell(extra[k]) : undefined });
+    missing = [];
+    extra = [];
   };
+  for (const t of tokens) {
+    if (t.status === "ok") { flush(); columns.push({ ok: true, ref: cell(t.word) }); }
+    else if (t.status === "missing") missing.push(t.word);
+    else extra.push(t.word);
+  }
+  flush();
+  return { score, heard, columns };
 }

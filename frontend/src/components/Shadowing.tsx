@@ -27,7 +27,6 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
   const [recs, setRecs] = useState(initialRecs);
   const [recording, setRecording] = useState(false);
   const [draft, setDraft] = useState<{ blob: Blob; url: string } | null>(null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Checked | null>(null);
   const [checking, setChecking] = useState<number | null>(null);
@@ -66,6 +65,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
         stream.getTracks().forEach((tr) => tr.stop());
         const blob = new Blob(chunks, { type: mr.mimeType || mime });
         setDraft({ blob, url: URL.createObjectURL(blob) });
+        void runCheck(async () => blob); // tự chấm ngay khi đọc xong
       };
       recorder.current = mr;
       mr.start();
@@ -76,26 +76,6 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
   };
 
   const stopRec = () => { recorder.current?.stop(); setRecording(false); };
-
-  const save = async () => {
-    if (!draft) return;
-    setBusy(true);
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const id = crypto.randomUUID();
-    const ext = draft.blob.type.includes("mp4") ? "m4a" : draft.blob.type.includes("ogg") ? "ogg" : "webm";
-    const path = `${user.id}/rec/${id}.${ext}`;
-    const up = await supabase.storage.from("media").upload(path, draft.blob, { contentType: draft.blob.type });
-    if (up.error) { setBusy(false); return setError(up.error.message); }
-    const row = { id, lesson_id: lessonId, sentence_id: s.id, start_sec: s.start, end_sec: s.end, sentence_text: s.text, path, mime: draft.blob.type };
-    const ins = await supabase.from("recordings").insert(row).select("id, sentence_id, path, mime, created_at").single();
-    setBusy(false);
-    if (ins.error) return setError(ins.error.message);
-    setRecs((r) => [ins.data, ...r]);
-    URL.revokeObjectURL(draft.url);
-    setDraft(null);
-  };
 
   const playRec = async (r: Rec) => {
     const { data } = await createClient().storage.from("media").createSignedUrl(r.path, 3600);
@@ -178,7 +158,6 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
           <div className="card flex flex-col gap-3">
             <audio src={draft.url} controls className="w-full" />
             <div className="flex gap-2">
-              <button className="btn btn-primary flex-1" onClick={save} disabled={busy}>{t("save")}</button>
               <button className="btn" onClick={() => runCheck(async () => draft.blob)} disabled={checking !== null}>{t("check")}</button>
               <button className="btn" onClick={() => { URL.revokeObjectURL(draft.url); setDraft(null); }}>{t("discard")}</button>
             </div>
@@ -190,13 +169,23 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
         {result && (
           <div className="card flex flex-col gap-2">
             <p className="font-medium">{t("score", { pct: Math.round(result.score * 100) })}</p>
-            <p className="break-words leading-relaxed">
-              {result.tokens.map((k, n) => (
-                <span key={n} className={k.status === "ok" ? "" : k.status === "missing" ? "msg-err font-medium" : "muted line-through"}>
-                  {k.word}{k.ipa ? ` /${k.ipa}/` : ""}{" "}
-                </span>
-              ))}
-            </p>
+            <div className="flex flex-wrap gap-x-4 gap-y-3">
+              {result.columns.map((c, n) => {
+                const tone = c.ok ? "msg-ok" : "msg-err";
+                const cell = (x?: { word: string; ipa?: string }) => (
+                  <span className={`block min-h-10 ${tone}`}>
+                    <span className="block font-medium">{x?.word ?? "—"}</span>
+                    <span className="block text-xs">{x?.ipa ? `/${x.ipa}/` : ""}</span>
+                  </span>
+                );
+                return (
+                  <span key={n} className="text-center">
+                    {!c.ok && <>{cell(c.heard)}<span className="muted block text-xs">↓</span></>}
+                    {cell(c.ref)}
+                  </span>
+                );
+              })}
+            </div>
             <p className="muted text-sm">{t("heard")}: {result.heard || "—"}</p>
             <p className="muted text-xs">{t("checkNote")}</p>
           </div>
