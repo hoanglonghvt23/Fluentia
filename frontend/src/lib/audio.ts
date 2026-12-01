@@ -5,7 +5,14 @@ const current = new WeakMap<HTMLAudioElement, number>();
 let seq = 0;
 
 // Phát đoạn [start, end] của một file âm thanh rồi dừng. Đặt cancel.v = true để hủy.
+// Mốc giờ của câu (nhất là Whisper và câu nằm giữa cue) thường trễ vài phần mười giây nên mất chữ đầu: lùi điểm bắt đầu
+// và kéo dài điểm kết thúc một chút khi phát. Chỉ ảnh hưởng lúc phát, không đổi dữ liệu câu.
+const LEAD_IN = 0.25;
+const TAIL_OUT = 0.15;
+
 export function playSegment(a: HTMLAudioElement, start: number, end: number, rate: number, cancel: { v: boolean }) {
+  start = Math.max(0, start - LEAD_IN);
+  end += TAIL_OUT;
   const id = ++seq;
   current.set(a, id);
   const stale = () => current.get(a) !== id;
