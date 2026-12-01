@@ -171,8 +171,7 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
             <p className="font-medium">{t("score", { pct: Math.round(result.score * 100) })}</p>
             <div className="flex flex-wrap gap-x-4 gap-y-3">
               {result.columns.map((c, n) => {
-                const tone = c.ok ? "msg-ok" : "msg-err";
-                const cell = (x?: { word: string; ipa?: string }) => (
+                const cell = (x: { word: string; ipa?: string } | undefined, tone: string) => (
                   <span className={`block min-h-10 ${tone}`}>
                     <span className="block font-medium">{x?.word ?? "—"}</span>
                     <span className="block text-xs">{x?.ipa ? `/${x.ipa}/` : ""}</span>
@@ -180,8 +179,8 @@ export function Shadowing({ lessonId, sentences, audioUrl, initialRecs }: { less
                 );
                 return (
                   <span key={n} className="text-center">
-                    {!c.ok && <>{cell(c.heard)}<span className="muted block text-xs">↓</span></>}
-                    {cell(c.ref)}
+                    {!c.ok && <>{cell(c.heard, "msg-err")}<span className="muted block text-xs">↓</span></>}
+                    {cell(c.ref, "msg-ok")}
                   </span>
                 );
               })}
