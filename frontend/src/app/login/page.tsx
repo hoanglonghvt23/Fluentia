@@ -4,40 +4,56 @@ import { signIn, signInWithGoogle } from "../actions";
 
 // Nội dung khung giới thiệu; chữ nằm trong messages/*.json. Có cập nhật mới thì thêm khóa vào đầu UPDATES.
 const FEATURES = ["featureDictation", "featureShadowing", "featureSources"] as const;
+const STEPS = ["step1", "step2", "step3"] as const;
 const UPDATES = ["updatePronunciation", "updateBell", "updateAudio", "updateLoading"] as const;
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const [t, tApp, { error }] = await Promise.all([getTranslations("login"), getTranslations("app"), searchParams]);
 
   return (
-    <main className="page grid content-center gap-8 lg:grid-cols-2 lg:content-stretch lg:gap-0">
+    <main className="page grid content-center gap-8 lg:grid-cols-2 lg:content-stretch lg:gap-0 lg:!py-6">
       {/* Trên điện thoại khung đăng nhập lên trước để khỏi phải cuộn. */}
-      <section className="order-2 flex min-w-0 flex-col justify-center gap-6 lg:order-1 lg:border-r lg:border-[var(--line)] lg:pr-12">
+      <section className="order-2 flex min-w-0 flex-col gap-4 lg:order-1 lg:border-r lg:border-[var(--line)] lg:pr-8">
         <div>
-          <p className="font-[family-name:var(--font-heading)] text-4xl font-semibold">
+          <p className="font-[family-name:var(--font-heading)] text-5xl font-semibold xl:text-6xl">
             Fluentia<span className="text-[var(--accent)]">.</span>
           </p>
-          <p className="muted mt-2 text-lg">{tApp("tagline")}</p>
+          <p className="muted mt-2 text-xl">{tApp("tagline")}</p>
         </div>
 
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-3 xl:grid-cols-3">
           {FEATURES.map((k) => (
-            <li key={k} className="flex gap-2">
-              <span className="text-[var(--accent)]" aria-hidden>✓</span>
-              <span>{t(k)}</span>
-            </li>
+            <li key={k} className="card !border-[var(--accent)] bg-[var(--accent-soft)] leading-relaxed">{t(k)}</li>
           ))}
         </ul>
 
         <div className="card">
+          <h2 className="mb-3">{t("stepsTitle")}</h2>
+          <ol className="grid gap-3 sm:grid-cols-3">
+            {STEPS.map((k, i) => (
+              <li key={k} className="flex gap-2 sm:flex-col">
+                <span className="font-[family-name:var(--font-heading)] text-3xl font-semibold text-[var(--accent)]">{i + 1}</span>
+                <span>{t(k)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* Khối cuối giãn hết phần còn lại để khung trái cao bằng cả trang. */}
+        <div className="card flex flex-1 flex-col">
           <h2 className="mb-3">{t("updatesTitle")}</h2>
-          <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
-            {UPDATES.map((k) => <li key={k}>{t(k)}</li>)}
+          <ul className="flex flex-1 flex-col justify-between gap-3">
+            {UPDATES.map((k) => (
+              <li key={k} className="flex flex-1 items-center gap-3 border-t border-[var(--line)] pt-3">
+                <span className="text-[var(--accent)]" aria-hidden>●</span>
+                <span>{t(k)}</span>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
 
-      <section className="order-1 flex min-w-0 flex-col justify-center lg:order-2 lg:pl-12">
+      <section className="order-1 flex min-w-0 flex-col justify-center lg:order-2 lg:pl-8">
         <div className="mx-auto w-full max-w-sm">
         <h1 className="mb-4">{t("title")}</h1>
         <form action={signIn} className="card flex flex-col gap-4">

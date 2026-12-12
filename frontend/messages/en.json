@@ -62,6 +62,10 @@
     "workerOff": "A lesson has been waiting for more than 5 minutes. The processing server may be busy or failing, please try again in a few minutes."
   },
   "login": {
+    "stepsTitle": "How it works",
+    "step1": "Upload a video or audio file and it is split into sentences.",
+    "step2": "Listen to each sentence, type it and see what you got right.",
+    "step3": "Repeat after it, record yourself and listen back.",
     "featureDictation": "Dictation: listen sentence by sentence and type it, with adjustable speed and repeats.",
     "featureShadowing": "Shadowing: repeat after the speaker, record yourself and check pronunciation.",
     "featureSources": "Create lessons from your own video or audio, optionally with subtitles.",

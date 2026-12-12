@@ -62,6 +62,10 @@
     "workerOff": "Có bài đã chờ hơn 5 phút mà chưa được xử lý. Có thể máy chủ xử lý đang bận hoặc bị lỗi, hãy thử lại sau ít phút."
   },
   "login": {
+    "stepsTitle": "Cách học",
+    "step1": "Tải video hoặc âm thanh lên, hệ thống tự tách thành từng câu.",
+    "step2": "Nghe từng câu và chép lại, xem ngay từ đúng sai.",
+    "step3": "Nhại theo, ghi âm và nghe lại giọng của mình.",
     "featureDictation": "Dictation: nghe từng câu rồi chép lại, chỉnh tốc độ và số lần đọc.",
     "featureShadowing": "Shadowing: nhại theo, ghi âm và kiểm tra phát âm.",
     "featureSources": "Tạo bài học từ video hoặc âm thanh của bạn, có thể kèm phụ đề.",
