@@ -1,4 +1,12 @@
 {
+  "bell": {
+    "title": "Thông báo",
+    "empty": "Chưa có thông báo nào.",
+    "storage": "Dung lượng lưu trữ sắp đầy. Hãy tải các bài về máy trước {date}.",
+    "failed": "Bài \"{title}\" xử lý thất bại.",
+    "stuck": "Bài \"{title}\" đã chờ hơn 5 phút, worker có thể đang tắt.",
+    "processing": "Bài \"{title}\" đang được xử lý."
+  },
   "app": {
     "loading": "Đang xử lý...",
     "tagline": "Luyện tiếng Anh: Dictation và Shadowing"
@@ -54,6 +62,14 @@
     "workerOff": "Có bài đã chờ hơn 5 phút mà chưa được xử lý. Có thể máy chủ xử lý đang bận hoặc bị lỗi, hãy thử lại sau ít phút."
   },
   "login": {
+    "featureDictation": "Dictation: nghe từng câu rồi chép lại, chỉnh tốc độ và số lần đọc.",
+    "featureShadowing": "Shadowing: nhại theo, ghi âm và kiểm tra phát âm.",
+    "featureSources": "Tạo bài học từ video hoặc âm thanh của bạn, có thể kèm phụ đề.",
+    "updatesTitle": "Cập nhật mới nhất",
+    "updatePronunciation": "Shadowing tự chấm phát âm từng từ, có phiên âm IPA.",
+    "updateBell": "Chuông thông báo: nhắc tải bài khi dung lượng sắp đầy, báo bài lỗi.",
+    "updateAudio": "Phát từng câu ổn định hơn, đỡ mất chữ đầu câu.",
+    "updateLoading": "Có màn hình chờ khi đăng nhập và tải bài.",
     "signingIn": "Đang đăng nhập...",
     "title": "Đăng nhập",
     "username": "Tên đăng nhập",
@@ -220,6 +236,7 @@
     "googleEmails": "Email Google được phép",
     "googleHint": "Người có email này đăng nhập bằng Google sẽ tự có tài khoản. Xóa email không xóa tài khoản đã tạo.",
     "remove": "Xóa",
+    "emailNote": "Tài khoản đăng nhập bằng email (Google) sẽ nhận email mỗi khi hệ thống nhắc tải bài về trước hạn. Tài khoản username và mật khẩu không nhận email, chỉ thấy thông báo trên web.",
     "ok_email": "Đã thêm email.",
     "ok_email_removed": "Đã xóa email.",
     "err_email": "Email không hợp lệ.",

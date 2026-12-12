@@ -12,6 +12,8 @@ const MAX_BYTES = 50 * 1024 * 1024; // giới hạn file của gói Supabase Fre
 // Gợi ý cho bài mới: đủ luyện một buổi. Xóa trống ô để lấy cả bài.
 const DEFAULT_MAX_SENTENCES = 20;
 const DEFAULT_MAX_WORDS = 300;
+// Ẩn tab Link YouTube: YouTube chặn máy chủ GitHub nên hiện không dùng được. Đổi thành true để bật lại.
+const SHOW_YOUTUBE: boolean = false;
 
 export function NewLessonForm() {
   const t = useTranslations("newLesson");
@@ -82,10 +84,12 @@ export function NewLessonForm() {
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card flex flex-col gap-4">
           <h2>{t("stepSource")}</h2>
-          <div className="flex gap-2">
-            <button type="button" className={tab("upload")} onClick={() => setMode("upload")}>{t("tabUpload")}</button>
-            <button type="button" className={tab("youtube")} onClick={() => setMode("youtube")}>{t("tabYoutube")}</button>
-          </div>
+          {SHOW_YOUTUBE && (
+            <div className="flex gap-2">
+              <button type="button" className={tab("upload")} onClick={() => setMode("upload")}>{t("tabUpload")}</button>
+              <button type="button" className={tab("youtube")} onClick={() => setMode("youtube")}>{t("tabYoutube")}</button>
+            </div>
+          )}
           <label className="flex flex-col gap-1 text-sm">
             {t("title")}
             <input name="title" className="field" />

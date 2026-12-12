@@ -4,6 +4,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { addAllowedEmail, createUser, removeAllowedEmail, resetPassword } from "./actions";
 
+// Email nhắc tải bài đang tạm khóa. Bật lại: đổi thành true và đặt biến EMAIL_REMINDER=on trên GitHub (xem worker.yml).
+const EMAIL_REMINDER: boolean = false;
+
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const me = await getCurrentUser();
   if (me?.role !== "admin") redirect("/");
@@ -45,6 +48,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {t.has(msg) ? t(msg) : ""}
         </p>
       )}
+
+      {EMAIL_REMINDER && <p className="card mb-6 text-sm">{t("emailNote")}</p>}
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
       <section>

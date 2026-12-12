@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { setLocale } from "@/app/actions";
 import { getCurrentUser } from "@/lib/auth";
+import { Notifications } from "./Notifications";
 import { ThemeMenu } from "./ThemeMenu";
 import { UserMenu } from "./UserMenu";
 
@@ -23,6 +24,7 @@ export async function Header() {
           <button className="btn btn-sm" aria-label={other === "en" ? "English" : "Tiếng Việt"}>{other.toUpperCase()}</button>
         </form>
         <ThemeMenu />
+        {me && <Notifications />}
         {me && (
           <UserMenu
             username={me.username}

@@ -1,4 +1,12 @@
 {
+  "bell": {
+    "title": "Notifications",
+    "empty": "No notifications.",
+    "storage": "Storage is almost full. Download your lessons before {date}.",
+    "failed": "Lesson \"{title}\" failed to process.",
+    "stuck": "Lesson \"{title}\" has been waiting over 5 minutes; the worker may be off.",
+    "processing": "Lesson \"{title}\" is being processed."
+  },
   "app": {
     "loading": "Loading...",
     "tagline": "English practice: Dictation and Shadowing"
@@ -54,6 +62,14 @@
     "workerOff": "A lesson has been waiting for more than 5 minutes. The processing server may be busy or failing, please try again in a few minutes."
   },
   "login": {
+    "featureDictation": "Dictation: listen sentence by sentence and type it, with adjustable speed and repeats.",
+    "featureShadowing": "Shadowing: repeat after the speaker, record yourself and check pronunciation.",
+    "featureSources": "Create lessons from your own video or audio, optionally with subtitles.",
+    "updatesTitle": "Latest updates",
+    "updatePronunciation": "Shadowing now checks pronunciation word by word, with IPA.",
+    "updateBell": "Notification bell: storage reminders and failed lessons.",
+    "updateAudio": "Sentence playback is more reliable and clips fewer first words.",
+    "updateLoading": "Loading screens while signing in and uploading.",
     "signingIn": "Signing in...",
     "title": "Log in",
     "username": "Username",
@@ -220,6 +236,7 @@
     "googleEmails": "Allowed Google emails",
     "googleHint": "Someone with this email who logs in with Google gets an account automatically. Removing an email does not delete an existing account.",
     "remove": "Remove",
+    "emailNote": "Accounts that sign in with email (Google) get an email each time the system reminds you to download lessons before the deadline. Username and password accounts get no email and only see the notice on the website.",
     "ok_email": "Email added.",
     "ok_email_removed": "Email removed.",
     "err_email": "Invalid email.",

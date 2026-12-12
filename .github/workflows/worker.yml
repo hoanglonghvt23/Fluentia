@@ -64,3 +64,25 @@ jobs:
         if: steps.check.outputs.work == 'true'
         working-directory: backend
         run: python main.py --once
+
+  # Email nhắc tải bài khi dung lượng gần đầy (chỉ tài khoản đăng nhập bằng email). Chạy mỗi giờ, rất nhẹ.
+  remind:
+    if: vars.EMAIL_REMINDER == 'on' # tạm khóa; bật bằng repository variable EMAIL_REMINDER=on
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "supabase>=2.10,<3" "python-dotenv>=1.0,<2" truststore
+      - name: Gửi email nhắc
+        working-directory: backend
+        run: python main.py --remind
