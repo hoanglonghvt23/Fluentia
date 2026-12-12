@@ -10,9 +10,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const [t, tApp, { error }] = await Promise.all([getTranslations("login"), getTranslations("app"), searchParams]);
 
   return (
-    <main className="page grid content-center items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
+    <main className="page grid content-center gap-8 lg:grid-cols-2 lg:content-stretch lg:gap-0">
       {/* Trên điện thoại khung đăng nhập lên trước để khỏi phải cuộn. */}
-      <section className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
+      <section className="order-2 flex min-w-0 flex-col justify-center gap-6 lg:order-1 lg:border-r lg:border-[var(--line)] lg:pr-12">
         <div>
           <p className="font-[family-name:var(--font-heading)] text-4xl font-semibold">
             Fluentia<span className="text-[var(--accent)]">.</span>
@@ -37,7 +37,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
-      <section className="order-1 mx-auto w-full max-w-sm lg:order-2">
+      <section className="order-1 flex min-w-0 flex-col justify-center lg:order-2 lg:pl-12">
+        <div className="mx-auto w-full max-w-sm">
         <h1 className="mb-4">{t("title")}</h1>
         <form action={signIn} className="card flex flex-col gap-4">
           <label className="flex flex-col gap-1 text-sm">
@@ -62,6 +63,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <FormLoading label={t("signingIn")} />
         </form>
         <p className="muted mt-4 text-sm">{t("forgot")}</p>
+        </div>
       </section>
     </main>
   );
