@@ -112,8 +112,7 @@
     "errTooBig": "File too large (max 50 MB).",
     "errUrl": "Invalid YouTube link.",
     "getTitle": "Download from a YouTube link:",
-    "getVideo": "Video download site",
-    "getSubs": "Subtitle download site",
+    "getVideoSubs": "Video and subtitle download site",
     "subsTip": "Tip: attach a subtitle file (.srt/.vtt) and the lesson is processed much faster, since no speech recognition is needed."
   },
   "lesson": {
