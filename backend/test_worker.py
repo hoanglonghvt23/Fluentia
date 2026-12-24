@@ -58,6 +58,48 @@ def test_has_gap():
     print("has_gap OK")
 
 
+def test_enough():
+    from types import SimpleNamespace as W
+
+    def words(text: str) -> list:
+        return [W(word=" " + w) for w in text.split()]
+
+    long = words("This sentence is certainly longer than thirty characters. " * 30)  # 30 câu, 240 chữ
+    assert not media.enough(long, None, None)  # không giới hạn: nghe hết
+    assert media.enough(long, 20, None) and not media.enough(long, 28, None)  # cần dư 3 câu
+    assert media.enough(long, None, 200) and not media.enough(long, None, 201)  # cần dư 40 chữ
+    assert media.enough(long, 100, 100)  # chạm một trong hai giới hạn là đủ
+    assert not media.enough(words("Yes. No. " * 30), 20, None)  # câu quá ngắn sẽ bị web gộp lại
+    print("enough OK")
+
+
+def test_stop_early():
+    """Đủ chữ thì ngừng duyệt các đoạn của Whisper; lượt phụ không nghe quá chỗ lượt chính dừng."""
+    from types import SimpleNamespace as W
+
+    seen: list = []
+
+    class Fake:
+        def transcribe(self, _audio, vad_filter, **_):
+            def gen():
+                for i in range(100):  # mỗi đoạn 10 giây, 10 chữ; lời bắt đầu ở giây 10 nên có khoảng trống đầu bài
+                    seen.append((vad_filter, i))
+                    ws = [W(word=" word", start=10.0 * (i + 1) + k, end=10.0 * (i + 1) + k + 0.9) for k in range(10)]
+                    yield W(no_speech_prob=0.0, avg_logprob=0.0, words=ws)
+            return gen(), None
+
+    old, media._model = media._model, Fake()
+    try:
+        media.transcribe(Path("x"), None, 60)
+        assert sum(not v for v, _ in seen) == 10 and sum(v for v, _ in seen) == 10, seen  # 60 + 40 dư = 100 chữ
+        seen.clear()
+        media.transcribe(Path("x"))
+        assert sum(not v for v, _ in seen) == 100  # không giới hạn: nghe hết
+    finally:
+        media._model = old
+    print("stop_early OK")
+
+
 def test_media(with_whisper: bool):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -84,4 +126,6 @@ if __name__ == "__main__":
     test_words_to_cues()
     test_fill_gaps()
     test_has_gap()
+    test_enough()
+    test_stop_early()
     test_media(with_whisper="--whisper" in sys.argv)

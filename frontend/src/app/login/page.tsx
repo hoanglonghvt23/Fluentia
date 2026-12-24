@@ -5,7 +5,7 @@ import { signIn, signInWithGoogle } from "../actions";
 // Nội dung khung giới thiệu; chữ nằm trong messages/*.json. Có cập nhật mới thì thêm khóa vào đầu UPDATES.
 const FEATURES = ["featureDictation", "featureShadowing", "featureSources"] as const;
 const STEPS = ["step1", "step2", "step3"] as const;
-const UPDATES = ["updatePronunciation", "updateBell", "updateAudio", "updateLoading"] as const;
+const UPDATES = ["updateSpeed", "updatePronunciation", "updateBell", "updateAudio", "updateLoading"] as const;
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const [t, tApp, { error }] = await Promise.all([getTranslations("login"), getTranslations("app"), searchParams]);

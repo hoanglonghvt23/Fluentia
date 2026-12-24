@@ -79,6 +79,7 @@ export function SentenceEditor({ lessonId, initial, audioUrl, settings }: { less
           </label>
           <button className="btn btn-sm" disabled={pending}>{t("regen")}</button>
         </form>
+        <p className="muted mt-3">{t("moreHint")}</p>
       </details>
 
       <ol className="grid gap-3 xl:grid-cols-2">

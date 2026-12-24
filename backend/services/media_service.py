@@ -78,25 +78,55 @@ def fill_gaps(main: list, fill: list, min_gap: float = GAP_SECONDS) -> list:
     return sorted(out, key=lambda w: w.start)
 
 
-def _run(audio: Path, **options) -> list:
-    """Một lượt Whisper, trả về danh sách từ có mốc giờ. Bỏ đoạn mà Whisper tự chấm là nhiễu (hay ra chữ 'You')."""
+EXTRA_WORDS = 40  # nghe dư một chút so với giới hạn, để câu cuối chắc chắn trọn vẹn
+EXTRA_SENTENCES = 3
+
+
+def enough(words: list, max_sentences: int | None, max_words: int | None) -> bool:
+    """Đã đủ chữ cho giới hạn của bài chưa? Web giữ các câu đầu đến khi chạm một trong hai giới hạn.
+
+    Đếm câu thấp hơn hoặc bằng cách tách ở web (frontend/src/lib/segment.ts): câu dưới 30 ký tự coi như bị gộp với câu
+    sau, đoạn không dấu câu dài 300 ký tự coi như một câu. Giới hạn trống (None) thì không bao giờ dừng vì nó.
+    """
+    if max_words and len("".join(w.word for w in words).split()) >= max_words + EXTRA_WORDS:
+        return True
+    if not max_sentences:
+        return False
+    count = size = 0
+    for w in words:
+        size += len(w.word)
+        if size >= 300 or (size >= 30 and w.word.strip().endswith((".", "!", "?", "…"))):
+            count += 1
+            size = 0
+    return count >= max_sentences + EXTRA_SENTENCES
+
+
+def _run(audio: Path, stop, **options) -> list:
+    """Một lượt Whisper, trả về danh sách từ có mốc giờ. Bỏ đoạn mà Whisper tự chấm là nhiễu (hay ra chữ 'You').
+
+    Whisper nhận dạng dần từng đoạn khi được duyệt tới, nên ngừng duyệt (`stop(words)` đúng) là ngừng tính toán.
+    """
     segments, _ = _model.transcribe(
         str(audio), language="en", word_timestamps=True, condition_on_previous_text=False,
         beam_size=1,  # giải mã tham lam: nhanh hơn khoảng một nửa so với mặc định (5), chỉ kém chính xác chút ít
         **options,
     )
-    return [
-        w for s in segments
-        if not (s.no_speech_prob > 0.8 and s.avg_logprob < -0.7)
-        for w in (s.words or [])
-    ]
+    words: list = []
+    for s in segments:
+        if s.no_speech_prob > 0.8 and s.avg_logprob < -0.7:
+            continue
+        words += s.words or []
+        if stop(words):
+            break
+    return words
 
 
-def transcribe(audio: Path) -> list[dict]:
+def transcribe(audio: Path, max_sentences: int | None = None, max_words: int | None = None) -> list[dict]:
     """Nhận dạng tiếng Anh bằng faster-whisper (tải model lần đầu, khoảng 500 MB).
 
     Hai lượt: (1) tắt VAD, vì VAD mặc định nhầm giọng hát có nhạc nền là im lặng và bỏ mất hơn nửa số chữ;
     (2) VAD nhẹ để vá các khoảng trống dài của lượt 1 (thường là đoạn mở đầu).
+    Có giới hạn số câu/số chữ thì dừng nghe khi đã đủ, không nghe hết file.
     """
     global _model
     if _model is None:
@@ -104,11 +134,16 @@ def transcribe(audio: Path) -> list[dict]:
 
         # Dùng hết số nhân CPU của máy (mặc định chỉ 4 luồng).
         _model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
-    main = _run(audio, vad_filter=False, no_speech_threshold=None, log_prob_threshold=None)
+    def full(words: list) -> bool:
+        return enough(words, max_sentences, max_words)
+
+    main = _run(audio, full, vad_filter=False, no_speech_threshold=None, log_prob_threshold=None)
     if not has_gap(main):
         return words_to_cues(main)  # không có khoảng trống cần vá: bỏ lượt phụ, kết quả y hệt mà nhanh gần gấp đôi
+    # Lượt phụ chỉ cần nghe tới chỗ lượt chính dừng: sau đó không còn khoảng trống nào để vá.
+    past_main = (lambda words: bool(words) and words[-1].end >= main[-1].start) if main else full
     fill = _run(
-        audio, vad_filter=True,
+        audio, past_main, vad_filter=True,
         vad_parameters={"threshold": 0.25, "min_silence_duration_ms": 1500, "speech_pad_ms": 500},
     )
     return words_to_cues(fill_gaps(main, fill))

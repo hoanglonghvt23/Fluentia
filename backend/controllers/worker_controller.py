@@ -18,12 +18,15 @@ def process(lessons: LessonModel, store: StorageModel, lesson: dict, work: Path)
     owner, lid = lesson["owner"], lesson["id"]
     update: dict = {}
     subs_file: Path | None = None
+    # Giới hạn của bài (trống = lấy cả bài): đủ số câu/số chữ thì Whisper dừng, không nghe hết file.
+    settings = lesson.get("settings") or {}
+    limits = (settings.get("maxSentences"), settings.get("maxWords"))
 
     # Nhận dạng lại: bài đã có âm thanh nhưng bị xóa phụ đề (người dùng bấm "Nhận dạng lại").
     if lesson.get("audio_path") and not lesson.get("cues"):
         audio = work / "audio.mp3"
         audio.write_bytes(store.download(lesson["audio_path"]))
-        cues = media.transcribe(audio)
+        cues = media.transcribe(audio, *limits)
         if not cues:
             raise RuntimeError("Không nhận ra lời nói trong file này.")
         lessons.mark_ready(lid, {"cues": cues})
@@ -48,7 +51,7 @@ def process(lessons: LessonModel, store: StorageModel, lesson: dict, work: Path)
     cues = subtitles.parse(subs_file.read_text(encoding="utf-8", errors="replace")) if subs_file else []
     if not cues:
         print("  Không có phụ đề, dùng Whisper...")
-        cues = media.transcribe(audio)
+        cues = media.transcribe(audio, *limits)
     if not cues:
         raise RuntimeError("Không nhận ra lời nói trong file này.")
 
